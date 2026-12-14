@@ -1,17 +1,13 @@
-/* Variables CSS para el color principal y la tipografía */
 :root {
     --primary-color: #6dae52;
-    /* Verde principal basado en la imagen */
     --primary-dark: #588e40;
     --light-bg: #f5f5f5;
-    /* Fondo de secciones claras */
     --text-color: #333;
     --header-text-color: #fff;
     --font-family: 'Inter', sans-serif;
     --danger-color: #e74c3c;
 }
 
-/* Base Global */
 * {
     box-sizing: border-box;
     margin: 0;
@@ -75,9 +71,6 @@ a {
     text-align: center;
 }
 
-/* =================================
-   HEADER Y HERO SECTION
-   ================================= */
 .hero-section {
     position: relative;
     height: 75vh;
@@ -186,7 +179,6 @@ a {
     text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
 }
 
-/* Menú Móvil */
 .mobile-menu-btn {
     display: block;
     background: none;
@@ -247,7 +239,6 @@ a {
     cursor: pointer;
 }
 
-/* Efecto de revelado al scroll */
 .reveal {
     opacity: 0;
     transform: translateY(30px);
@@ -269,9 +260,6 @@ a {
     display: none !important;
 }
 
-/* =================================
-   SECCIÓN NOSOTROS / INTRODUCCIÓN
-   ================================= */
 .intro-icon img {
     width: 280px;
     height: 220px;
@@ -286,9 +274,6 @@ a {
     line-height: 1.8;
 }
 
-/* =================================
-   SECCIÓN DE SERVICIOS
-   ================================= */
 .services-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
@@ -329,9 +314,6 @@ a {
     margin-bottom: 1rem;
 }
 
-/* =================================
-   SECCIÓN TESTIMONIOS / DONDE ATENDEMOS
-   ================================= */
 .testimonial-card {
     background-color: var(--primary-color);
     color: #fff;
@@ -345,9 +327,6 @@ a {
     margin-bottom: 1rem;
 }
 
-/* =================================
-   SECCIÓN CONTACTO Y FORMULARIO
-   ================================= */
 .contact-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -445,9 +424,6 @@ a {
     opacity: 0.8;
 }
 
-/* =================================
-   FOOTER
-   ================================= */
 .footer {
     background-color: var(--primary-color);
     color: #fff;
@@ -468,9 +444,6 @@ a {
 .footer-logo { height: 50px; margin-bottom: 1rem; }
 .footer-bottom { text-align: center; padding: 1rem 0; font-size: 0.9rem; opacity: 0.7; }
 
-/* =================================
-   MODALES
-   ================================= */
 .modal {
     display: none;
     position: fixed;
@@ -551,7 +524,105 @@ a {
 
 .modal-content h2 { text-align: center; color: var(--primary-dark); margin-bottom: 1.5rem; }
 
-/* Media Queries */
+#login-modal .modal-content {
+    max-width: 400px;
+    padding: 2.5rem;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+}
+
+#login-form .form-group {
+    margin-bottom: 1.2rem;
+    text-align: left;
+}
+
+#login-form label {
+    font-size: 0.9rem;
+    color: #666;
+    margin-bottom: 0.4rem;
+    display: block;
+}
+
+#login-form input {
+    display: block;
+    width: 100%;
+    border: 1.5px solid #eee;
+    padding: 0.8rem 1rem;
+    font-size: 1rem;
+    background-color: #fafafa;
+}
+
+#login-form input:focus {
+    border-color: var(--primary-color);
+    background-color: #fff;
+    box-shadow: 0 0 0 4px rgba(109, 174, 82, 0.1);
+}
+
+#login-form .submit-btn {
+    margin-top: 2rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.login-msg {
+    font-size: 0.85rem;
+    margin-top: 1rem;
+    text-align: center;
+    min-height: 1.2rem;
+}
+
+.login-header-icon {
+    display: block;
+    margin: 0 auto 1rem;
+    width: 60px;
+    height: 60px;
+    opacity: 0.8;
+}
+
+.message-card {
+    background: #fff;
+    border: 1px solid #ddd;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.message-info h4 { margin: 0; font-size: 0.95rem; }
+.message-info span { font-size: 0.8rem; color: #888; }
+
+.status-tag {
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+.status-espera { background: #fff3cd; color: #856404; }
+.status-programado { background: #d4edda; color: #155724; }
+.status-rechazado { background: #f8d7da; color: #721c24; }
+
+.section-divider {
+    padding: 10px 20px;
+    background: #eee;
+    font-size: 0.8rem;
+    font-weight: bold;
+    color: #666;
+}
+
+.char-counter {
+    font-size: 0.85rem;
+    text-align: right;
+    color: #666;
+    margin-top: 5px;
+    margin-bottom: 10px;
+}
+
+.char-warning {
+    color: var(--danger-color) !important;
+    font-weight: bold;
+}
+
 @media (min-width: 860px) {
     .nav-links { display: flex; }
     .mobile-menu-btn { display: none; }

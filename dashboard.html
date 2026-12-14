@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Administrativo - Coniuntio</title>
+    <link rel="stylesheet" href="styles.css">
+    <script>
+        // Verificación de sesión inmediata antes de mostrar contenido
+        (async () => {
+            try {
+                const res = await fetch('./php/verificar_sesion.php');
+                const data = await res.json();
+                if (!data.autenticado) {
+                    window.location.href = 'index.html';
+                }
+            } catch (e) {
+                window.location.href = 'index.html';
+            }
+        })();
+    </script>
+    <style>
+        body { background-color: #f0f2f5; padding-top: 0; display: flex; height: 100vh; overflow: hidden; }
+        .sidebar { width: 33.33%; background: white; border-right: 1px solid #ddd; display: flex; flex-direction: column; }
+        .sidebar-header { padding: 20px; border-bottom: 1px solid #eee; background: var(--primary-color); color: white; }
+        .request-list { overflow-y: auto; flex-grow: 1; }
+        .request-item { padding: 15px 20px; border-bottom: 1px solid #eee; cursor: pointer; transition: background 0.2s; }
+        .request-item:hover { background: #f9f9f9; }
+        .request-item.active { border-left: 5px solid var(--primary-color); background: #f0f7ed; }
+        
+        .sidebar-footer { padding: 20px; border-top: 1px solid #eee; margin-top: auto; }
+        .btn-logout { width: 100%; padding: 10px; background-color: #f1f3f5; color: #666; border: 1px solid #ddd; border-radius: 5px; cursor: pointer; font-weight: 600; transition: all 0.2s; }
+        .btn-logout:hover { background-color: var(--danger-color); color: white; border-color: var(--danger-color); }
+
+        .main-content { width: 66.66%; padding: 40px; overflow-y: auto; display: flex; flex-direction: column; }
+        .agenda-card { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); border-top: 15px solid var(--primary-color); position: relative; }
+        .agenda-card::after { content: ''; position: absolute; top: 0; bottom: 0; left: 30px; border-left: 1px solid #ffcccc; } /* Línea de cuaderno */
+        
+        .agenda-card h2 { padding-left: 40px; margin-bottom: 20px; }
+        .agenda-card h3 { padding-left: 40px; margin-bottom: 15px; color: var(--primary-dark); }
+        .details-grid { display: grid; grid-template-columns: 1fr; gap: 15px; padding-left: 40px; }
+        .detail-row { border-bottom: 1px dotted #ccc; padding: 5px 0; }
+        .detail-label { font-weight: bold; color: #666; font-size: 0.9rem; text-transform: uppercase; }
+        
+        .action-area { margin-top: 40px; text-align: center; padding-left: 40px; }
+        .btn-group { display: flex; gap: 10px; justify-content: center; margin-top: 20px; }
+        
+        .btn-dash { padding: 12px 25px; border: none; border-radius: 5px; color: white; font-weight: bold; cursor: pointer; transition: opacity 0.2s; }
+        .btn-green { background-color: var(--primary-color); }
+        .btn-grey { background-color: #95a5a6; }
+        .btn-red { background-color: var(--danger-color); }
+        .btn-dash:hover { opacity: 0.9; }
+
+        #designar-container, #rechazar-container { display: none; margin-top: 20px; animation: fadeIn 0.3s; }
+        .calendar-mock { background: #f9f9f9; padding: 20px; border-radius: 8px; border: 1px solid #eee; }
+        .input-inline { display: flex; gap: 10px; margin-bottom: 15px; }
+        select, input[type="time"] { padding: 8px; border-radius: 4px; border: 1px solid #ddd; }
+
+        .section-divider {
+            padding: 10px 20px;
+            background: #eee;
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #666;
+        }
+        .status-tag {
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            float: right;
+        }
+        .status-pendiente { background: #fff3cd; color: #856404; }
+        .status-aceptada { background: #d4edda; color: #155724; }
+        .status-rechazada { background: #f8d7da; color: #721c24; }
+
+        .message-card {
+            background: #fff;
+            border: 1px solid #ddd;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .message-info h4 { margin: 0; font-size: 0.95rem; }
+        .message-info span { font-size: 0.8rem; color: #888; }
+
+        #lista-respondidos { max-height: 250px; background: #f8f9fa; overflow-y: auto; }
+        .modal-content { max-width: 600px; max-height: 85vh; overflow-y: auto; }
+        #det-msj-texto { white-space: pre-wrap; background: #f9f9f9; padding: 15px; border-radius: 5px; border: 1px solid #eee; margin-top: 10px; text-align: left; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h3>Solicitudes Pendientes</h3>
+        </div>
+        <div class="request-list" id="lista-pendientes"></div>
+        <div class="section-divider">SOLICITUDES RESPONDIDAS</div>
+        <div class="request-list" id="lista-respondidos"></div>
+
+        <div class="sidebar-footer">
+            <button class="btn-dash btn-green" style="width:100%; margin-bottom:10px;" onclick="exportarMensual()">Exportar Reporte Mes</button>
+            <button class="btn-dash btn-grey" style="width:100%; margin-bottom:10px;" onclick="abrirModalMensajes()">Ver mensajes</button>
+            <button class="btn-logout" onclick="logout()">Cerrar Sesión</button>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div id="welcome-msg">
+            <h2>Panel de Gestión</h2>
+            <p>Seleccione una solicitud a la izquierda para proceder con la agenda.</p>
+        </div>
+
+        <div id="agenda-card" class="agenda-card" style="display:none;">
+            <h2 id="view-n-solicitud">Ficha de Solicitud</h2>
+            
+            <div class="details-grid">
+                <div class="detail-row"><span class="detail-label">Nombre:</span> <span id="view-nombre"></span></div>
+                <div class="detail-row"><span class="detail-label">RUT:</span> <span id="view-rut"></span></div>
+                <div class="detail-row"><span class="detail-label">Email:</span> <span id="view-email"></span></div>
+                <div class="detail-row"><span class="detail-label">Teléfono:</span> <span id="view-telefono"></span></div>
+                <div class="detail-row"><span class="detail-label">Servicio:</span> <span id="view-servicio"></span></div>
+                <div class="detail-row"><span class="detail-label">Nota:</span> <p id="view-nota" style="margin-top:5px;"></p></div>
+            </div>
+
+            <div id="default-actions" class="action-area">
+                <p>¿Cómo desea proceder con esta solicitud?</p>
+                <div class="btn-group">
+                    <button class="btn-dash btn-green" onclick="mostrarDesignar()">Designar Hora</button>
+                    <button class="btn-dash btn-grey" onclick="cerrarFicha()">Cerrar</button>
+                    <button class="btn-dash btn-red" onclick="mostrarRechazar()">Rechazar Hora</button>
+                </div>
+            </div>
+
+            <div id="designar-container">
+                <h3>Programar Cita</h3>
+                <div class="calendar-mock">
+                    <div class="input-inline">
+                        <select id="sel-dia"><option>Día</option></select>
+                        <select id="sel-mes"><option>Mes</option></select>
+                        <select id="sel-anio"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Hora (24h):</label>
+                        <input type="time" id="sel-hora" required>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn-dash btn-green" onclick="enviarConfirmacion()">Enviar</button>
+                        <button class="btn-dash btn-red" onclick="cancelarAccion()">Cancelar</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="rechazar-container">
+                <h3>Rechazar Solicitud</h3>
+                <div class="calendar-mock">
+                    <p>Seleccione el motivo del rechazo:</p>
+                    <select id="motivo-rechazo" style="width: 100%; margin-bottom: 20px;" onchange="toggleOtroMotivo()">
+                        <option value="Sin horas disponibles">Sin horas disponibles</option>
+                        <option value="Rut malo">Rut malo</option>
+                        <option value="Servicio no disponible">Servicio no disponible</option>
+                        <option value="otro">Otro...</option>
+                    </select>
+                    <textarea id="motivo-otro-texto" placeholder="Especifique el motivo..." style="width: 100%; margin-bottom: 20px; display: none; padding: 10px; border-radius: 4px; border: 1px solid #ddd;" rows="3"></textarea>
+                    <div class="btn-group">
+                        <button class="btn-dash btn-red" onclick="confirmarRechazo()">Confirmar Rechazo</button>
+                        <button class="btn-dash btn-grey" onclick="cancelarAccion()">Volver</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-mensajes" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal(document.getElementById('modal-mensajes'))">&times;</span>
+            <h2>Mensajes de Contacto</h2>
+            <div id="lista-mensajes-db" style="margin-top: 20px;"></div>
+        </div>
+    </div>
+
+    <div id="modal-detalle-mensaje" class="modal">
+        <div class="modal-content">
+            <h2 id="det-msj-nombre"></h2>
+            <p id="det-msj-fecha" style="color: #888; font-size: 0.9rem;"></p>
+            <div style="text-align: left; font-weight: bold; margin-top: 15px;">Mensaje:</div>
+            <div id="det-msj-texto"></div>
+            <button class="submit-btn" style="margin-top:20px;" onclick="closeModal(document.getElementById('modal-detalle-mensaje'))">Cerrar</button>
+        </div>
+    </div>
+
+    <script>
+        let currentEmail = '';
+
+        const serviceMap = {
+            'psicoterapia': 'Psicoterapia con enfoque transpersonal',
+            'medicina-integral': 'Medicina integral con enfoque en salud mental',
+            'trabajo-social': 'Trabajo social en salud',
+            'carta-natal': 'Carta natal enfocado en lo terapéutico',
+            'counseling': 'Counseling',
+            'terapia-floral': 'Terapia floral',
+            'constelaciones-familiares': 'Constelaciones familiares',
+            'medicina-general': 'Medicina General'
+        };
+
+        function calcularTiempoRelativo(fechaStr) {
+            const fecha = new Date(fechaStr);
+            const ahora = new Date();
+            const diffMs = ahora - fecha;
+            const diffMin = Math.floor(diffMs / 60000);
+            const diffHoras = Math.floor(diffMin / 60);
+            const diffDias = Math.floor(diffHoras / 24);
+
+            if (diffMin < 60) return `Hace ${diffMin} min`;
+            if (diffHoras < 24) return `Hace ${diffHoras} horas`;
+            return `Hace ${diffDias} días`;
+        }
+
+        async function cargarSolicitudes() {
+            const response = await fetch('./php/get_solicitudes_all.php');
+            const solicitudes = await response.json();
+            const contPendientes = document.getElementById('lista-pendientes');
+            const contRespondidos = document.getElementById('lista-respondidos');
+            
+            contPendientes.innerHTML = '';
+            contRespondidos.innerHTML = '';
+
+            solicitudes.forEach(sol => {
+                const item = document.createElement('div');
+                item.className = 'request-item';
+                
+                const tagEstado = `<span class="status-tag status-${sol.estado}">${sol.estado === 'pendiente' ? 'Espera' : (sol.estado === 'aceptada' ? 'Programado' : 'Rechazada')}</span>`;
+                item.innerHTML = `<strong>#${sol.id}</strong> ${tagEstado}<br><small>${sol.nombre} ${sol.apellido_paterno} - ${serviceMap[sol.servicio] || sol.servicio}</small>`;
+                
+                item.onclick = () => {
+                    document.querySelectorAll('.request-item').forEach(i => i.classList.remove('active'));
+                    item.classList.add('active');
+                    verSolicitud(sol.id, `${sol.nombre} ${sol.apellido_paterno} ${sol.apellido_materno}`, sol.servicio, sol.nota, sol.email || sol.correo, sol.rut, sol.telefono);
+                };
+
+                if (sol.estado === 'pendiente') {
+                    contPendientes.appendChild(item);
+                } else {
+                    contRespondidos.appendChild(item);
+                }
+            });
+        }
+
+        window.onload = cargarSolicitudes;
+
+        async function abrirModalMensajes() {
+            const res = await fetch('./php/get_mensajes.php');
+            const mensajes = await res.json();
+            const cont = document.getElementById('lista-mensajes-db');
+            cont.innerHTML = '';
+
+            mensajes.forEach(m => {
+                const card = document.createElement('div');
+                card.className = 'message-card';
+                card.innerHTML = `
+                    <div class="message-info">
+                        <h4>${m.nombre}</h4>
+                        <span>${calcularTiempoRelativo(m.fecha_envio)}</span>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn-dash btn-green" onclick="verDetalleMensaje('${m.nombre}', '${m.fecha_envio}', '${encodeURIComponent(m.mensaje)}')">Abrir</button>
+                        <button class="btn-dash btn-red" onclick="borrarMensaje(${m.id})">Leído</button>
+                    </div>
+                `;
+                cont.appendChild(card);
+            });
+            document.getElementById('modal-mensajes').classList.add('show');
+        }
+
+        function verDetalleMensaje(nombre, fecha, textoEncoded) {
+            document.getElementById('det-msj-nombre').innerText = nombre;
+            document.getElementById('det-msj-fecha').innerText = new Date(fecha).toLocaleString();
+            document.getElementById('det-msj-texto').innerText = decodeURIComponent(textoEncoded);
+            document.getElementById('modal-detalle-mensaje').classList.add('show');
+        }
+
+        async function borrarMensaje(id) {
+            if(confirm("¿Seguro que deseas marcar como leído y eliminar este mensaje de la base de datos?")) {
+                const res = await fetch(`./php/borrar_mensaje.php?id=${id}`);
+                const data = await res.json();
+                if(data.success) abrirModalMensajes();
+            }
+        }
+
+        function exportarMensual() {
+            window.open('./php/exportar_reporte.php', '_blank');
+        }
+
+        function formatRut(rut) {
+            if (!rut) return 'No especificado';
+            let value = rut.replace(/[^\dkK]/g, "");
+            if (value.length < 2) return value;
+            let body = value.slice(0, -1);
+            let dv = value.slice(-1).toUpperCase();
+            return body.replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "-" + dv;
+        }
+
+        function formatPhone(phone) {
+            if (!phone) return '';
+            let cleaned = phone.replace(/\D/g, '');
+            if (cleaned.length === 9) {
+                return `+56 ${cleaned.slice(0, 1)} ${cleaned.slice(1, 5)} ${cleaned.slice(5)}`;
+            }
+            if (cleaned.length === 11 && cleaned.startsWith('56')) {
+                return `+56 ${cleaned.slice(2, 3)} ${cleaned.slice(3, 7)} ${cleaned.slice(7)}`;
+            }
+            return phone;
+        }
+
+        function verSolicitud(id, nombre, servicio, nota, email, rut, telefono) {
+            currentEmail = email;
+            document.getElementById('welcome-msg').style.display = 'none';
+            document.getElementById('agenda-card').style.display = 'block';
+            document.getElementById('view-n-solicitud').innerText = 'Solicitud N° ' + id;
+            document.getElementById('view-nombre').innerText = nombre;
+            document.getElementById('view-rut').innerText = formatRut(rut);
+            document.getElementById('view-email').innerText = email || 'No especificado';
+            document.getElementById('view-telefono').innerText = formatPhone(telefono) || 'No especificado';
+            document.getElementById('view-servicio').innerText = serviceMap[servicio] || servicio;
+            document.getElementById('view-nota').innerText = nota;
+            cancelarAccion();
+        }
+
+        function mostrarDesignar() {
+            document.getElementById('default-actions').style.display = 'none';
+            document.getElementById('designar-container').style.display = 'block';
+        }
+
+        function mostrarRechazar() {
+            document.getElementById('default-actions').style.display = 'none';
+            document.getElementById('rechazar-container').style.display = 'block';
+        }
+
+        function cancelarAccion() {
+            document.getElementById('default-actions').style.display = 'block';
+            document.getElementById('designar-container').style.display = 'none';
+            document.getElementById('rechazar-container').style.display = 'none';
+            document.getElementById('motivo-otro-texto').style.display = 'none';
+            document.getElementById('motivo-rechazo').value = 'Sin horas disponibles';
+        }
+
+        function openModal(modal) { if (modal) modal.classList.add('show'); }
+        function closeModal(modal) { if (modal) modal.classList.remove('show'); }
+
+        function toggleOtroMotivo() {
+            const select = document.getElementById('motivo-rechazo');
+            const textarea = document.getElementById('motivo-otro-texto');
+            if (select.value === 'otro') {
+                textarea.style.display = 'block';
+            } else {
+                textarea.style.display = 'none';
+            }
+        }
+
+        function cerrarFicha() {
+            document.getElementById('agenda-card').style.display = 'none';
+            document.getElementById('welcome-msg').style.display = 'block';
+        }
+
+        async function enviarConfirmacion() {
+            const idFull = document.getElementById('view-n-solicitud').innerText;
+            const id = idFull.replace('Solicitud N° ', '');
+            const dia = document.getElementById('sel-dia').value;
+            const mesMap = { 'Enero': '01', 'Febrero': '02', 'Marzo': '03', 'Abril': '04', 'Mayo': '05', 'Junio': '06', 'Julio': '07', 'Agosto': '08', 'Septiembre': '09', 'Octubre': '10', 'Noviembre': '11', 'Diciembre': '12' };
+            const mes = mesMap[document.getElementById('sel-mes').value];
+            const anio = document.getElementById('sel-anio').value;
+            const fecha = `${anio}-${mes}-${dia.padStart(2, '0')}`;
+            const hora = document.getElementById('sel-hora').value;
+            
+            if(!hora) return alert("Por favor seleccione una hora");
+            
+            const formData = new FormData();
+            formData.append('id', id);
+            formData.append('accion', 'aceptar');
+            formData.append('fecha', fecha);
+            formData.append('hora', hora);
+            formData.append('email', currentEmail);
+
+            const res = await fetch('./php/procesar_correo.php', { method: 'POST', body: formData });
+            
+            if (!res.ok) {
+                const errorText = await res.text();
+                console.error("Error del servidor:", errorText);
+                alert("Error en el servidor: " + errorText);
+                return;
+            }
+
+            const data = await res.json();
+            if(data.success) {
+                alert(`Solicitud #${id} confirmada. Correo enviado a ${currentEmail}`);
+                cargarSolicitudes();
+                cerrarFicha();
+            } else {
+                alert("Error: " + data.error);
+            }
+        }
+
+        async function confirmarRechazo() {
+            const id = document.getElementById('view-n-solicitud').innerText.replace('Solicitud N° ', '');
+            let motivo = document.getElementById('motivo-rechazo').value;
+            if (motivo === 'otro') {
+                const otroTexto = document.getElementById('motivo-otro-texto').value.trim();
+                if (!otroTexto) return alert("Por favor, especifique el motivo del rechazo.");
+                motivo = otroTexto;
+            }
+            const formData = new FormData();
+            formData.append('id', id);
+            formData.append('accion', 'declinar');
+            formData.append('motivo', motivo);
+            formData.append('email', currentEmail);
+            const res = await fetch('./php/procesar_correo.php', { method: 'POST', body: formData });
+            const data = await res.json();
+            if(data.success) {
+                alert(`Solicitud #${id} rechazada por: ${motivo}. Correo enviado.`);
+                cargarSolicitudes();
+                cerrarFicha();
+            }
+        }
+
+        async function logout() {
+            const res = await fetch('./php/logout.php');
+            if (res.ok) {
+                window.location.href = 'index.html';
+            }
+        }
+
+        window.addEventListener('beforeunload', () => {
+            navigator.sendBeacon('./php/logout.php');
+        });
+
+        const selDia = document.getElementById('sel-dia');
+        for(let i=1; i<=31; i++) selDia.innerHTML += `<option value="${i}">${i}</option>`;
+        const meses = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+        const selMes = document.getElementById('sel-mes');
+        meses.forEach(m => selMes.innerHTML += `<option value="${m}">${m}</option>`);
+
+        const selAnio = document.getElementById('sel-anio');
+        const anioActual = new Date().getFullYear();
+        selAnio.innerHTML = `<option value="${anioActual}">${anioActual}</option>
+                             <option value="${anioActual + 1}">${anioActual + 1}</option>`;
+    </script>
+</body>
+</html>

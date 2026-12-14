@@ -1,0 +1,14 @@
+Genera una Contraseña de Aplicación en Gmail:
+
+- Ve a tu Cuenta de Google.
+- En el panel de navegación izquierdo, haz clic en Seguridad.
+- En "Cómo inicias sesión en Google", haz clic en Contraseñas de Aplicación. (Si no ves esta opción, es posible que necesites activar la Verificación en dos pasos primero).
+- Es posible que se te pida que inicies sesión en tu cuenta de Google.
+- En la parte inferior, selecciona Seleccionar aplicación (elige "Correo") y Seleccionar dispositivo (elige "Otro" o "Dispositivo personalizado" y dale un nombre como "PHPMailer").
+- Haz clic en Generar.
+- Se te mostrará una contraseña de 16 caracteres (por ejemplo, abcd efgh ijkl mnop). Copia esta contraseña.
+
+Actualiza php/config.php:
+
+- Abre el archivo d:\PaginaClinica\Página\php\config.php.
+- Reemplaza 'TuClaveAqui' con la contraseña de 16 caracteres que acabas de generar en Gmail.

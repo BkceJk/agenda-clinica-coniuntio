@@ -28,7 +28,7 @@
                 <a href="../nosotros/">Nosotros</a>
                 <a href="../servicios/">Servicios</a>
                 <a href="./" class="active">Contacto</a>
-                <a href="../index.html?openAgenda=true">Agenda</a>
+                <a href="#" id="agenda-btn">Agenda</a>
                 <a href="#" id="login-btn">Inicia sesión</a>
             </nav>
             <button class="mobile-menu-btn" id="mobile-menu-btn">
@@ -45,7 +45,7 @@
         <a href="../nosotros/">Nosotros</a>
         <a href="../servicios/">Servicios</a>
         <a href="./">Contacto</a>
-        <a href="../index.html?openAgenda=true">Agenda</a>
+        <a href="#" id="mobile-agenda-btn">Agenda</a>
         <a href="#" id="mobile-login-btn">Inicia sesión</a>
         <span id="close-mobile-menu">&times;</span>
     </nav>
@@ -67,22 +67,22 @@
                     <!-- Información de Contacto (Izquierda) -->
                     <div class="contact-info">
                         <h3>Información Clave</h3>
-                        <div class="contact-line">
+                        <a href="https://wa.me/56932449900" target="_blank" rel="noopener noreferrer" class="contact-line">
                             <img src="../assets/WhatsApp.png" alt="WhatsApp" class="contact-icon">
                             <p>+56 9 3244 9900</p>
-                        </div>
-                        <div class="contact-line">
+                        </a>
+                        <a href="https://wa.me/56957106939" target="_blank" rel="noopener noreferrer" class="contact-line">
                             <img src="../assets/WhatsApp.png" alt="WhatsApp" class="contact-icon">
                             <p>+56 9 5710 6939</p>
-                        </div>
+                        </a>
                         <p><strong>Correo:</strong></p>
                         <p><a href="https://mail.google.com/mail/?view=cm&fs=1&to=centroterapeuticoconiuntio@gmail.com" target="_blank" rel="noopener noreferrer">centroterapeuticoconiuntio@gmail.com</a></p>
                         <p><strong>Redes Sociales:</strong></p>
                         <div class="social-icons">
-                            <a href="#" aria-label="Instagram" class="social-icon">
+                            <a href="https://www.instagram.com/centroconiuntio" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="social-icon">
                                 <img src="../assets/instagram.png" alt="Instagram">
                             </a>
-                            <a href="#" aria-label="Youtube" class="social-icon">
+                            <a href="https://www.youtube.com/@centroterapeuticoconiuntio" target="_blank" rel="noopener noreferrer" aria-label="Youtube" class="social-icon">
                                 <img src="../assets/youtube.png" alt="Youtube">
                             </a>
                         </div>
@@ -98,10 +98,10 @@
                             <input type="email" id="email" name="email" required>
 
                             <label for="message">Mensaje:</label>
-                            <textarea id="message" name="message" rows="4" required></textarea>
+                            <textarea id="message" name="message" rows="4" maxlength="250" required></textarea>
+                            <div id="char-counter" class="char-counter">0/250</div>
 
                             <button type="submit" class="submit-btn">Enviar Mensaje</button>
-                            <p id="form-message" class="hidden success-message">¡Mensaje enviado con éxito!</p>
                         </form>
                     </div>
                 </div>
@@ -133,7 +133,9 @@
             </div>
             <div class="footer-col">
                 <h3>Agenda</h3>
-                <ul></ul>
+                <ul>
+                    <li><a href="#" class="footer-agenda-link">Agenda tu hora aquí</a></li>
+                </ul>
             </div>
         </div>
         <div class="footer-bottom">
@@ -141,20 +143,100 @@
         </div>
     </footer>
 
-    <!-- Modal de Inicio de Sesión -->
+    <!-- Modales -->
     <div id="login-modal" class="modal">
         <div class="modal-content">
             <span class="close-modal">&times;</span>
             <h2>Inicia sesión</h2>
+            <img src="../assets/Logo_Fondo.png" alt="Icono Login" class="login-header-icon" style="border-radius: 50%;">
             <form id="login-form">
-                <label for="login-email">Correo electrónico</label>
-                <input type="email" id="login-email" name="email" placeholder="ejemplo@correo.com" required>
-                
-                <label for="login-password">Contraseña</label>
-                <input type="password" id="login-password" name="password" required>
+                <div class="form-group">
+                    <label for="login-user">Usuario o Correo</label>
+                    <input type="text" id="login-user" name="user" placeholder="Ingresa tu usuario" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Contraseña</label>
+                    <input type="password" id="login-password" name="password" placeholder="••••••••" required>
+                </div>
                 
                 <button type="submit" class="submit-btn">Ingresar</button>
+                <p id="login-feedback" class="login-msg"></p>
             </form>
+        </div>
+    </div>
+
+    <!-- Modal de Agendar Hora -->
+    <div id="agenda-modal" class="modal">
+        <div class="modal-content modal-agenda">
+            <span class="close-modal" id="close-agenda">&times;</span>
+            <h2>Agendar una Hora</h2>
+            <p class="modal-subtitle">Ingrese sus datos para hacer una consulta de hora</p>
+            
+            <form id="agenda-form">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="agenda-nombre">Nombres</label>
+                        <input type="text" id="agenda-nombre" name="nombre" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="agenda-apellido-p">Apellido Paterno</label>
+                        <input type="text" id="agenda-apellido-p" name="apellido_p" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="agenda-apellido-m">Apellido Materno</label>
+                        <input type="text" id="agenda-apellido-m" name="apellido_m" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="agenda-rut">Rut</label>
+                        <input type="text" id="agenda-rut" name="rut" placeholder="12.345.678-9" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="agenda-email">Correo Electrónico</label>
+                        <input type="email" id="agenda-email" name="email" placeholder="ejemplo@correo.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="agenda-telefono">Número telefónico</label>
+                        <div class="phone-input-group">
+                            <select name="prefijo" id="agenda-prefijo">
+                                <option value="+56" selected>🇨🇱 +56</option>
+                                <option value="+54">🇦🇷 +54</option>
+                                <option value="+51">🇵🇪 +51</option>
+                            </select>
+                            <input type="tel" id="agenda-telefono" name="telefono" placeholder="9 1234 5678" inputmode="numeric" pattern="[0-9]*" required>
+                        </div>
+                    </div>
+                </div>
+
+                <label for="agenda-servicio">Servicio</label>
+                <select id="agenda-servicio" name="servicio" required>
+                    <option value="" disabled selected>Seleccione un servicio</option>
+                    <option value="psicoterapia">Psicoterapia con enfoque transpersonal</option>
+                    <option value="medicina-integral">Medicina integral con enfoque en salud mental</option>
+                    <option value="trabajo-social">Trabajo social en salud</option>
+                    <option value="carta-natal">Carta natal enfocado en lo terapéutico</option>
+                    <option value="counseling">Counseling</option>
+                    <option value="terapia-floral">Terapia floral</option>
+                    <option value="constelaciones-familiares">Constelaciones familiares</option>
+                    <option value="medicina-general">Medicina general</option>
+                </select>
+
+                <label for="agenda-nota">Nota Extra</label>
+                <textarea id="agenda-nota" name="nota" rows="3"></textarea>
+
+                <div class="modal-footer-btns">
+                    <button type="button" class="cancel-btn" id="btn-cancelar-agenda">Cancelar</button>
+                    <button type="submit" class="submit-btn">Enviar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Éxito Contacto -->
+    <div id="success-contact-modal" class="modal">
+        <div class="modal-content text-center">
+            <h2>¡Mensaje Enviado!</h2>
+            <p>Hemos recibido tu mensaje correctamente.</p>
+            <button class="submit-btn" onclick="closeModal(document.getElementById('success-contact-modal'))">Aceptar</button>
         </div>
     </div>
 

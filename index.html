@@ -189,22 +189,22 @@
                 <div class="contact-grid">
                     <div class="contact-info">
                         <h3>Información Clave</h3>
-                        <div class="contact-line">
+                        <a href="https://wa.me/56932449900" target="_blank" rel="noopener noreferrer" class="contact-line">
                             <img src="./assets/WhatsApp.png" alt="WhatsApp" class="contact-icon">
                             <p>+56 9 3244 9900</p>
-                        </div>
-                    <div class="contact-line">
-                        <img src="./assets/WhatsApp.png" alt="WhatsApp" class="contact-icon">
-                        <p>+56 9 5710 6939</p>
-                    </div>
+                        </a>
+                        <a href="https://wa.me/56957106939" target="_blank" rel="noopener noreferrer" class="contact-line">
+                            <img src="./assets/WhatsApp.png" alt="WhatsApp" class="contact-icon">
+                            <p>+56 9 5710 6939</p>
+                        </a>
                         <p><strong>Correo:</strong></p> 
                         <p><a href="https://mail.google.com/mail/?view=cm&fs=1&to=centroterapeuticoconiuntio@gmail.com" target="_blank" rel="noopener noreferrer">centroterapeuticoconiuntio@gmail.com</a></p>
                         <p><strong>Redes Sociales:</strong></p>
                         <div class="social-icons">
-                            <a href="#" aria-label="Instagram" class="social-icon">
+                            <a href="https://www.instagram.com/centroconiuntio" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="social-icon">
                                 <img src="./assets/instagram.png" alt="Instagram">
                             </a>
-                            <a href="#" aria-label="Youtube" class="social-icon">
+                            <a href="https://www.youtube.com/@centroterapeuticoconiuntio" target="_blank" rel="noopener noreferrer" aria-label="Youtube" class="social-icon">
                                 <img src="./assets/youtube.png" alt="Youtube">
                             </a>
                         </div>
@@ -260,7 +260,9 @@
 
             <div class="footer-col">
                 <h3>Agenda</h3>
-                <ul></ul>
+                <ul>
+                    <li><a href="#" class="footer-agenda-link">Agenda tu hora aquí</a></li>
+                </ul>
             </div>
         </div>
         <div class="footer-bottom">
@@ -272,14 +274,19 @@
         <div class="modal-content">
             <span class="close-modal">&times;</span>
             <h2>Inicia sesión</h2>
+            <img src="./assets/Logo_Fondo.png" alt="Icono Login" class="login-header-icon" style="border-radius: 50%;">
             <form id="login-form">
-                <label for="login-email">Correo electrónico</label>
-                <input type="email" id="login-email" name="email" placeholder="ejemplo@correo.com" required>
-                
-                <label for="login-password">Contraseña</label>
-                <input type="password" id="login-password" name="password" required>
+                <div class="form-group">
+                    <label for="login-user">Usuario o Correo</label>
+                    <input type="text" id="login-user" name="user" placeholder="Ingresa tu usuario" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Contraseña</label>
+                    <input type="password" id="login-password" name="password" placeholder="••••••••" required>
+                </div>
                 
                 <button type="submit" class="submit-btn">Ingresar</button>
+                <p id="login-feedback" class="login-msg"></p>
             </form>
         </div>
     </div>
@@ -307,6 +314,10 @@
                     <div class="form-group">
                         <label for="agenda-rut">Rut</label>
                         <input type="text" id="agenda-rut" name="rut" placeholder="12.345.678-9" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="agenda-email">Correo Electrónico</label>
+                        <input type="email" id="agenda-email" name="email" placeholder="ejemplo@correo.com" required>
                     </div>
                     <div class="form-group">
                         <label for="agenda-telefono">Número telefónico</label>
